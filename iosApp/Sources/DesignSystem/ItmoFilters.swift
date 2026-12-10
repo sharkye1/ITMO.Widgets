@@ -121,6 +121,7 @@ struct ItmoWeekDay: Hashable {
 /// that gains or loses the selection fades it in place. Reduce Motion turns the motion off.
 struct ItmoWeekStrip: View {
     let days: [ItmoWeekDay]
+    var dotSize: CGFloat = 4
     let tap: (Int) -> Void
 
     @Namespace private var indicator
@@ -149,10 +150,10 @@ struct ItmoWeekStrip: View {
                                             Circle().strokeBorder(ItmoTone.warn.color, lineWidth: 0.75)
                                         }
                                     }
-                                    .frame(width: 4, height: 4)
+                                    .frame(width: dotSize, height: dotSize)
                             }
                         }
-                        .frame(height: 5)
+                        .frame(height: max(5, dotSize))
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
