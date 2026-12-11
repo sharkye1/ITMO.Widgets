@@ -145,6 +145,33 @@ final class SettingsUITests: XCTestCase {
         XCTAssertFalse(element(app, "settings.row.qr_custom_image").exists)
     }
 
+    func testWidgetGalleryAfterSwitchingFromDarkToLight() {
+        let app = XCUIApplication.itmoStoreScreenshots()
+        app.launch()
+        openSettings(app)
+
+        for (mode, fileName) in [("Тёмная", "widgets-dark"), ("Светлая", "widgets-light-after-dark")] {
+            let appearance = element(app, "settings.row.page_appearance")
+            for _ in 0..<4 where !appearance.isHittable { app.scrollViews["settings.page.root"].swipeUp() }
+            appearance.tap()
+            XCTAssertTrue(element(app, "appearance.screen").waitForExistence(timeout: stepTimeout))
+            let option = app.buttons[mode].firstMatch
+            XCTAssertTrue(option.waitForExistence(timeout: stepTimeout))
+            option.tap()
+            let selection = XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == true"), object: option)
+            XCTAssertEqual(XCTWaiter.wait(for: [selection], timeout: stepTimeout), .completed)
+            app.navigationBars.buttons.firstMatch.tap()
+
+            let widgets = element(app, "settings.row.page_widgets")
+            for _ in 0..<4 where !widgets.isHittable { app.scrollViews["settings.page.root"].swipeUp() }
+            widgets.tap()
+            let preview = element(app, "settings.widgets.next.preview")
+            XCTAssertTrue(preview.waitUntilDrawn(timeout: stepTimeout))
+            attachScreenshot(named: fileName)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+    }
+
     func testDiagnosticsOpenFromAboutAndGoBack() {
         let app = XCUIApplication.itmo(session: .demo)
         app.launch()
