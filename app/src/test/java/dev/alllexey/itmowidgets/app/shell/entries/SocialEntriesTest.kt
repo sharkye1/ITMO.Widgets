@@ -49,7 +49,7 @@ import org.robolectric.annotation.Config
  * browser, and an ISU outside `1..Int.MAX_VALUE` opens nothing.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = PreviewHostApplication::class, qualifiers = "w411dp-h891dp")
+@Config(application = PreviewHostApplication::class, qualifiers = "+w411dp-h891dp")
 class SocialEntriesTest {
 
     @get:Rule(order = 0)
