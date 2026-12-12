@@ -22,6 +22,9 @@ import dev.alllexey.itmowidgets.feature.debug.ui.PreviewHostApplication
 import dev.alllexey.itmowidgets.feature.social.ui.friends.FriendsTestTags
 import dev.alllexey.itmowidgets.feature.social.ui.list.UserListTestTags
 import dev.alllexey.itmowidgets.feature.social.ui.profile.UserProfileTestTags
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_back
+import dev.alllexey.itmowidgets.testkit.testString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,7 +46,7 @@ import org.robolectric.annotation.Config
  * screens under the page's name and an ISU outside `1..Int.MAX_VALUE` opens nothing.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = PreviewHostApplication::class, qualifiers = "w411dp-h891dp")
+@Config(application = PreviewHostApplication::class, qualifiers = "+w411dp-h891dp")
 class SocialEntriesTest {
 
     @get:Rule(order = 0)
@@ -125,13 +128,12 @@ class SocialEntriesTest {
         act { open(route) }
         compose.onNodeWithTag(tag).assertIsDisplayed()
         compose.onNodeWithTag(EntryRegistry.placeholderTag(route)).assertDoesNotExist()
-        compose.onNodeWithContentDescription(BACK).performClick()
+        compose.onNodeWithContentDescription(testString(Res.string.common_back)).performClick()
         compose.waitForIdle()
         assertTrue("$route", navigator.state.overlays.isEmpty())
     }
 
     private companion object {
-        const val BACK = "Назад"
         const val FRIEND_ISU = SocialSamples.FRIEND_ISU
         const val FRIEND_NAME = SocialSamples.FRIEND_NAME
     }

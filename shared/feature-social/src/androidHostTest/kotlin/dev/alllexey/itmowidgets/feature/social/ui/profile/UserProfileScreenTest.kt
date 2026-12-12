@@ -28,9 +28,23 @@ import dev.alllexey.itmowidgets.designsystem.theme.ItmoTheme
 import dev.alllexey.itmowidgets.feature.social.presentation.CardAction
 import dev.alllexey.itmowidgets.feature.social.presentation.UserProfileUiState
 import dev.alllexey.itmowidgets.feature.social.ui.preview.SocialSamples
+import dev.alllexey.itmowidgets.shared.compose.strings.Res
+import dev.alllexey.itmowidgets.shared.compose.strings.common_retry
+import dev.alllexey.itmowidgets.shared.compose.strings.person_contact_copy
+import dev.alllexey.itmowidgets.shared.compose.strings.person_now_teaching
+import dev.alllexey.itmowidgets.shared.compose.strings.person_section_rooms
+import dev.alllexey.itmowidgets.shared.compose.strings.person_teaches_you
+import dev.alllexey.itmowidgets.shared.compose.strings.user_profile_accept_request
+import dev.alllexey.itmowidgets.shared.compose.strings.user_profile_add_friend
+import dev.alllexey.itmowidgets.shared.compose.strings.user_profile_invite
+import dev.alllexey.itmowidgets.shared.compose.strings.user_profile_invite_prefix
+import dev.alllexey.itmowidgets.shared.compose.strings.user_profile_not_found_title
+import dev.alllexey.itmowidgets.shared.compose.strings.user_profile_reject_request
+import dev.alllexey.itmowidgets.shared.compose.strings.user_profile_write_review
 import dev.alllexey.itmowidgets.testkit.RobolectricTestRunner
 import dev.alllexey.itmowidgets.testkit.RunWith
 import dev.alllexey.itmowidgets.testkit.assertTouchTargets
+import dev.alllexey.itmowidgets.testkit.testString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -46,13 +60,19 @@ class UserProfileScreenTest {
         val tapped = mutableListOf<CardAction>()
         setContent { ItmoTheme { UserProfileScreen(state, UserProfileActions(onAction = { tapped += it })) } }
 
+        val add = testString(Res.string.user_profile_add_friend)
+        val review = testString(Res.string.user_profile_write_review)
+        val invite = testString(Res.string.user_profile_invite)
         val cases = listOf(
-            SocialSamples.card("app", "none") to listOf("Добавить в друзья"),
-            SocialSamples.card("noapp") to listOf("Пригласить в ITMO.Widgets"),
+            SocialSamples.card("app", "none") to listOf(add),
+            SocialSamples.card("noapp") to listOf(invite),
             SocialSamples.card("teacher", teaches = "no") to emptyList(),
-            SocialSamples.card("teacher", teaches = "yes") to listOf("Написать отзыв"),
-            SocialSamples.card("both", "none", "yes") to listOf("Написать отзыв", "Добавить в друзья"),
-            SocialSamples.incomingCard to listOf("Принять заявку", "Отклонить"),
+            SocialSamples.card("teacher", teaches = "yes") to listOf(review),
+            SocialSamples.card("both", "none", "yes") to listOf(review, add),
+            SocialSamples.incomingCard to listOf(
+                testString(Res.string.user_profile_accept_request),
+                testString(Res.string.user_profile_reject_request),
+            ),
             SocialSamples.ownCard to emptyList(),
             SocialSamples.card("app", "friend") to emptyList(),
         )
@@ -66,7 +86,7 @@ class UserProfileScreenTest {
                 val button = onNodeWithTag(tag)
                 when (label) {
                     null -> button.assertDoesNotExist()
-                    "Пригласить в ITMO.Widgets" -> button.assertContentDescriptionEquals(label)
+                    invite -> button.assertContentDescriptionEquals(label)
                     else -> button.assertTextEquals(label)
                 }
             }
@@ -80,7 +100,7 @@ class UserProfileScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h640dp")
+    @Config(qualifiers = "+w320dp-h640dp")
     fun theInvitationFitsWithTheReviewButtonAtLargeTextSize() = runComposeUiTest {
         val teacher = SocialSamples.card("both", "none", "yes") as UserProfileUiState.Content
         val state = teacher.copy(actions = listOf(CardAction.WRITE_REVIEW, CardAction.INVITE))
@@ -96,13 +116,13 @@ class UserProfileScreenTest {
         val invite = onNodeWithTag(UserProfileTestTags.SECONDARY)
         assertTrue(invite.getUnclippedBoundsInRoot().top >= review.getUnclippedBoundsInRoot().bottom)
         val layouts = mutableListOf<TextLayoutResult>()
-        onNodeWithText("Пригласить в", useUnmergedTree = true).fetchSemanticsNode()
+        onNodeWithText(testString(Res.string.user_profile_invite_prefix), useUnmergedTree = true).fetchSemanticsNode()
             .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         val layout = layouts.single()
         assertEquals(1, layout.lineCount)
         assertEquals(layout.layoutInput.text.length, layout.getLineEnd(0, visibleEnd = true))
         assertTrue(layout.getLineRight(0) <= layout.size.width)
-        invite.assertContentDescriptionEquals("Пригласить в ITMO.Widgets").performClick()
+        invite.assertContentDescriptionEquals(testString(Res.string.user_profile_invite)).performClick()
         assertEquals(CardAction.INVITE, tapped)
     }
 
@@ -156,10 +176,11 @@ class UserProfileScreenTest {
         val teaching = onNodeWithTag(UserProfileTestTags.TEACHING).getUnclippedBoundsInRoot()
         assertTrue(teaching.top > header.bottom)
         // The lesson now is the block's hero, then what they teach the viewer.
-        onNodeWithText("Сейчас ведёт пару до 13:10").assertExists()
+        onNodeWithText(testString(Res.string.person_now_teaching, "13:10")).assertExists()
         assertTrue(onNodeWithTag(UserProfileTestTags.NOW).getUnclippedBoundsInRoot().top > teaching.top)
-        onNodeWithTag(UserProfileTestTags.LIST).performScrollToNode(hasText("Ведёт у вас", substring = true))
-        onNodeWithText("Ведёт у вас", useUnmergedTree = true).assertExists()
+        onNodeWithTag(UserProfileTestTags.LIST)
+            .performScrollToNode(hasText(testString(Res.string.person_teaches_you), substring = true))
+        onNodeWithText(testString(Res.string.person_teaches_you), useUnmergedTree = true).assertExists()
     }
 
     @Test
@@ -190,12 +211,12 @@ class UserProfileScreenTest {
 
         state = SocialSamples.notFound
         waitForIdle()
-        onNodeWithText("Профиль не найден").assertExists()
-        onNodeWithText("Повторить").assertDoesNotExist()
+        onNodeWithText(testString(Res.string.user_profile_not_found_title)).assertExists()
+        onNodeWithText(testString(Res.string.common_retry)).assertDoesNotExist()
 
         state = SocialSamples.failed
         waitForIdle()
-        onNodeWithText("Повторить").performClick()
+        onNodeWithText(testString(Res.string.common_retry)).performClick()
 
         state = SocialSamples.card()
         waitForIdle()
@@ -218,14 +239,14 @@ class UserProfileScreenTest {
     fun aTeachersReviewsFollowTheirSummary() = runComposeUiTest {
         setContent { ItmoTheme { UserProfileScreen(SocialSamples.card("teacher"), UserProfileActions()) } }
 
-        onNodeWithTag(UserProfileTestTags.LIST).performScrollToNode(hasText("Где найти"))
-        onNodeWithText("Где найти", useUnmergedTree = true).assertExists()
+        onNodeWithTag(UserProfileTestTags.LIST).performScrollToNode(hasText(testString(Res.string.person_section_rooms)))
+        onNodeWithText(testString(Res.string.person_section_rooms), useUnmergedTree = true).assertExists()
         scrollTo(UserProfileTestTags.REVIEWS)
         onNodeWithTag(UserProfileTestTags.REVIEWS).assertExists()
     }
 
     @Test
-    @Config(qualifiers = "h3000dp")
+    @Config(qualifiers = "+h3000dp")
     fun aTeachersContactsComeBeforeTheirReviews() = runComposeUiTest {
         setContent { ItmoTheme { UserProfileScreen(SocialSamples.card("teacher"), UserProfileActions()) } }
 
@@ -268,7 +289,7 @@ class UserProfileScreenTest {
         onNodeWithText("Староста потока").assertHasNoClickAction()
         for (value in listOf("karimov@niuitmo.ru", "Староста потока")) {
             val action = onNodeWithText(value).fetchSemanticsNode().config[SemanticsActions.OnLongClick]
-            assertEquals("Скопировать", action.label)
+            assertEquals(testString(Res.string.person_contact_copy), action.label)
         }
     }
 

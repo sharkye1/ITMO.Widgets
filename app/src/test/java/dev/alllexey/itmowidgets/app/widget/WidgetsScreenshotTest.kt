@@ -46,7 +46,6 @@ import kotlinx.datetime.asTimeZone
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
@@ -91,7 +90,7 @@ class WidgetsScreenshotTest(
 
     @Test
     fun capture() {
-        RuntimeEnvironment.setQualifiers(CaptureSize().qualifiers(appearance))
+        CaptureSize().configure(appearance)
         val context = ApplicationProvider.getApplicationContext<Context>()
         val bitmap = if (case == Case.Qr) {
             qrCode(context, theme?.widgetPalette(context))
