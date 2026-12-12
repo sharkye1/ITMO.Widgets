@@ -1639,24 +1639,6 @@
         }
       }
     },
-    "my_itmo_web_title" : {
-      "comment" : "Generated from strings_common.xml",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My ITMO"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My ITMO"
-          }
-        }
-      }
-    },
     "payment_bell_paid" : {
       "comment" : "Generated from strings_common.xml",
       "extractionState" : "manual",
